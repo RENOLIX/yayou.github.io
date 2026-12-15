@@ -42,7 +42,7 @@ export default function Shop({ search = false }) {
         {cat?.photo && <img className="shop__photo" src={img(cat.photo, 1600, 520, [0.5, 0.35, 1])} alt="" />}
         <div className="shop__title">
           <nav className="crumbs" aria-label="Fil d’Ariane">
-            <Link to="/">Accueil</Link><Icon name="chevronRight" size={14} />
+            <Link to="/">Accueil</Link><span className="crumbs__sep" aria-hidden="true">/</span>
             <span aria-current="page">{search ? 'Recherche' : cat?.name ?? 'Boutique'}</span>
           </nav>
           <h1>{title}</h1>

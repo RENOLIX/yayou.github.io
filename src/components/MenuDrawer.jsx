@@ -72,13 +72,13 @@ export default function MenuDrawer() {
                   <button type="button" className="menu-list__item" onClick={() => setSub(c.slug)} aria-haspopup="true">
                     <span className={c.accent ? 'is-accent' : undefined}>{c.name}</span>
                     <small>{productsIn(c.slug).length}</small>
-                    <Icon name="chevronRight" size={20} />
+                   
                   </button>
                 ) : (
                   <Link to={`/boutique/${c.slug}`} onClick={closePanel} className="menu-list__item">
                     <span className={c.accent ? 'is-accent' : undefined}>{c.name}</span>
                     <small>{productsIn(c.slug).length}</small>
-                    <Icon name="chevronRight" size={20} />
+                   
                   </Link>
                 )}
               </li>
@@ -103,11 +103,11 @@ export default function MenuDrawer() {
           {subCat && (
             <>
               <button ref={backRef} type="button" className="menu-back" onClick={() => setSub(null)}>
-                <Icon name="chevronLeft" size={20} /> Retour
+                Retour
               </button>
               <Link to={`/boutique/${subCat.slug}`} onClick={closePanel} className="menu-banner">
                 <img src={img(subCat.photo, 760, 420, [0.5, 0.3, 1])} alt="" />
-                <span>{subCat.title}<small>Tout voir <Icon name="arrowRight" size={16} /></small></span>
+                <span>{subCat.title}<small>Tout voir</small></span>
               </Link>
               <ul className="menu-list">
                 {subCat.types.map((t, n) => (
@@ -115,7 +115,7 @@ export default function MenuDrawer() {
                     <Link to={`/boutique/${subCat.slug}?type=${encodeURIComponent(t)}`} onClick={closePanel} className="menu-list__item">
                       <span>{t}</span>
                       <small>{productsIn(subCat.slug).filter((p) => p.type === t).length}</small>
-                      <Icon name="chevronRight" size={20} />
+                     
                     </Link>
                   </li>
                 ))}

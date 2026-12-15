@@ -69,7 +69,7 @@ export default function SearchOverlay() {
               ))}
             </ul>
             <button type="button" className="btn btn--line" onClick={submit}>
-              Voir les {results.length} résultat{results.length > 1 ? 's' : ''} <Icon name="arrowRight" size={16} />
+              Voir les {results.length} résultat{results.length > 1 ? 's' : ''}
             </button>
           </>
         )}

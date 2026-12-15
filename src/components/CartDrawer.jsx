@@ -95,7 +95,7 @@ export default function CartDrawer() {
             </div>
             <p className="cart-note"><Icon name="cash" size={18} /> Livraison calculée à l’étape suivante. Vous payez à la livraison.</p>
             <button type="button" className="btn btn--dark btn--block btn--lg" onClick={() => { closePanel(); navigate('/commande'); }}>
-              Commander <Icon name="arrowRight" size={18} />
+              Commander
             </button>
             <button type="button" className="btn-text" onClick={closePanel}>Continuer mes achats</button>
           </div>

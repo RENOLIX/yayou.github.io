@@ -107,8 +107,8 @@ function Product({ id }) {
   return (
     <div className="product">
       <nav className="crumbs product__crumbs" aria-label="Fil d’Ariane">
-        <Link to="/">Accueil</Link><Icon name="chevronRight" size={14} />
-        <Link to={`/boutique/${cat.slug}`}>{cat.name}</Link><Icon name="chevronRight" size={14} />
+        <Link to="/">Accueil</Link><span className="crumbs__sep" aria-hidden="true">/</span>
+        <Link to={`/boutique/${cat.slug}`}>{cat.name}</Link><span className="crumbs__sep" aria-hidden="true">/</span>
         <span aria-current="page">{p.name}</span>
       </nav>
 
@@ -187,7 +187,7 @@ function Product({ id }) {
             )}
             <Accordion title="Livraison">
               <p>À domicile ou au bureau du transporteur, dans les 58 wilayas. Le prix exact s’affiche à la commande selon votre wilaya.</p>
-              <Link to="/livraison" className="link-arrow">Tarifs et délais <Icon name="arrowRight" size={14} /></Link>
+              <Link to="/livraison" className="link-arrow">Tarifs et délais</Link>
             </Accordion>
             <Accordion title="Paiement">
               <p>Vous réglez en espèces au livreur, à la réception du colis. Nous vous appelons avant l’envoi pour confirmer la commande.</p>
@@ -199,7 +199,7 @@ function Product({ id }) {
       {related.length > 0 && (
         <section className="section">
           <div className="section__head"><h2>Vous aimerez aussi</h2>
-            <Link to={`/boutique/${cat.slug}`} className="link-arrow">Tout voir <Icon name="arrowRight" size={16} /></Link>
+            <Link to={`/boutique/${cat.slug}`} className="link-arrow">Tout voir</Link>
           </div>
           <div className="grid">{related.map((r) => <ProductCard key={r.id} product={r} />)}</div>
         </section>

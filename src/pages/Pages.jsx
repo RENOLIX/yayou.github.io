@@ -44,7 +44,7 @@ export function Account() {
                 <span><strong>{o.id}</strong><small>{new Date(o.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })} · {o.items.reduce((s, i) => s + i.qty, 0)} article(s)</small></span>
                 <span className="orders__status">{o.status}</span>
                 <strong>{price(o.total)}</strong>
-                <Icon name="chevronRight" size={18} />
+               
               </Link>
             </li>
           ))}

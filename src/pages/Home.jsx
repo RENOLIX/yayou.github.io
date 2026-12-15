@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
-import Icon from '../components/Icon';
 import { Reassurance } from '../components/Footer';
 import { CATEGORIES, productsIn } from '../data/products';
 import { useStore } from '../context/StoreContext';
@@ -12,8 +11,7 @@ function Hero() {
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero__media">
-        <picture>
-          <source media="(max-width: 767px)" srcSet={asset('hero/hiver-alger-mobile.webp')} />
+        <div className="hero__frame">
           <img
             src={asset('hero/hiver-alger-1839.webp')}
             srcSet={`${asset('hero/hiver-alger-1200.webp')} 1200w, ${asset('hero/hiver-alger-1839.webp')} 1839w`}
@@ -23,15 +21,12 @@ function Hero() {
             width="1839"
             height="855"
           />
-        </picture>
+          <Link to="/boutique/hiver" className="hero__cta">Découvrir</Link>
+        </div>
         <div className="hero__snow" data-paused={paused} aria-hidden="true"><span /><span /></div>
-        <Link to="/boutique/hiver" className="hero__cta">Découvrir</Link>
       </div>
-      <div className="hero__copy">
-        <h1 id="hero-title">Un conte d’hiver</h1>
-        <p>Alger</p>
-        <Link to="/boutique/hiver" className="hero__link">Découvrir la collection</Link>
-      </div>
+      {/* the title is painted into the photo; this copy is for screen readers and search engines */}
+      <h1 id="hero-title" className="sr-only">Un conte d’hiver, Alger</h1>
     </section>
   );
 }
@@ -44,7 +39,7 @@ function Rail({ title, to, products, intro }) {
           <h2>{title}</h2>
           {intro && <p>{intro}</p>}
         </div>
-        <Link to={to} className="link-arrow">Tout voir <Icon name="arrowRight" size={16} /></Link>
+        <Link to={to} className="link-arrow">Tout voir</Link>
       </div>
       <div className="grid">
         {products.map((p) => <ProductCard key={p.id} product={p} />)}

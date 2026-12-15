@@ -137,7 +137,7 @@ export default function Checkout() {
       ) : (
         <div className="checkout__layout">
           <button type="button" className="checkout__toggle" onClick={() => setShowSummary(!showSummary)} aria-expanded={showSummary}>
-            <span><Icon name="bag" size={18} /> {showSummary ? 'Masquer' : 'Afficher'} le récapitulatif <Icon name="chevronDown" size={16} /></span>
+            <span><Icon name="bag" size={18} /> {showSummary ? 'Masquer' : 'Afficher'} le récapitulatif</span>
             <strong>{price(total)}</strong>
           </button>
 
@@ -147,7 +147,7 @@ export default function Checkout() {
           </aside>
 
           <form className="checkout__form" onSubmit={submit} noValidate>
-            <Link to="/" className="checkout__back"><Icon name="chevronLeft" size={16} /> Continuer mes achats</Link>
+            <Link to="/" className="checkout__back">Continuer mes achats</Link>
             <h1>Finaliser ma commande</h1>
             <p className="checkout__lead">Pas de compte, pas de carte : remplissez ce formulaire, nous vous appelons pour confirmer, et vous payez à la livraison.</p>
 
