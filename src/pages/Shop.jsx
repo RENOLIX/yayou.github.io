@@ -56,7 +56,7 @@ export default function Shop({ search = false }) {
         </nav>
       )}
 
-      <div className="shop__bar">
+      <div className="shop__bar" hidden={base.length === 0 && !search}>
         <div className="shop__types" role="group" aria-label="Filtrer par type">
           {types.length > 1 && (
             <>
@@ -85,8 +85,8 @@ export default function Shop({ search = false }) {
         </div>
       ) : (
         <div className="empty">
-          <p className="empty__title">Rien à afficher pour le moment</p>
-          <p>{search ? 'Vérifiez l’orthographe ou essayez un mot plus simple, comme « ensemble » ou « baskets ».' : 'Retirez le filtre pour voir toute la catégorie.'}</p>
+          <p className="empty__title">{cat?.soon ? 'Bientôt disponible' : 'Rien à afficher pour le moment'}</p>
+          <p>{cat?.soon ? cat.soon : search ? 'Vérifiez l’orthographe ou essayez un mot plus simple, comme « ensemble » ou « baskets ».' : 'Retirez le filtre pour voir toute la catégorie.'}</p>
           <Link to="/boutique/tout" className="btn btn--dark">Voir toute la boutique</Link>
         </div>
       )}

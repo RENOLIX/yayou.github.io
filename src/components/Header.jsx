@@ -7,7 +7,8 @@ import { asset, img, price } from '../lib/utils';
 import Icon from './Icon';
 
 function AnnouncementBar() {
-  const { paused, setPaused } = useStore();
+  // rotation stops while the visitor hovers or focuses a message
+  const [paused, setPaused] = useState(false);
   const [i, setI] = useState(0);
 
   useEffect(() => {
@@ -17,15 +18,7 @@ function AnnouncementBar() {
   }, [paused]);
 
   return (
-    <div className="announce">
-      <button
-        type="button"
-        className="announce__pause"
-        onClick={() => setPaused(!paused)}
-        aria-label={paused ? 'Relancer les animations' : 'Mettre les animations en pause'}
-      >
-        <Icon name={paused ? 'play' : 'pause'} size={14} stroke={2} filled={paused} />
-      </button>
+    <div className="announce" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
       <div className="announce__track" aria-live="polite">
         {ANNOUNCEMENTS.map((a, n) => (
           <Link key={a.text} to={a.to} className="announce__msg" data-active={n === i} tabIndex={n === i ? 0 : -1} aria-hidden={n !== i}>

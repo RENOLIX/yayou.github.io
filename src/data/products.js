@@ -9,8 +9,8 @@ const BIG_SHOES = ['28', '29', '30', '31', '32', '33', '34', '35', '36', '37', '
 const sizes = (list, soldOut = []) => list.map((label) => ({ label, soldOut: soldOut.includes(label) }));
 const P = (name) => `produits/${name}`;
 
-// Une catégorie sans produit (bébé, accessoires, parfums…) est masquée partout
-// jusqu’à ce qu’on y ajoute un article.
+// Une catégorie sans produit (bébé, accessoires…) est masquée partout jusqu’à ce qu’on
+// y ajoute un article, sauf si elle a `alwaysShow` (parfums : « bientôt disponible »).
 const ALL_CATEGORIES = [
   { slug: 'hiver', name: 'Hiver', accent: true, photo: P('ensemble-robe-noeud-veste'), pos: '50% 45%',
     title: 'Un conte d’hiver', intro: 'Mailles, vestes douillettes et blousons fourrés pour les jours froids.' },
@@ -25,7 +25,7 @@ const ALL_CATEGORIES = [
     title: 'Chaussures', intro: 'Baskets et mocassins, du 20 au 38.',
     types: ['Baskets', 'Mocassins'] },
   { slug: 'accessoires', name: 'Accessoires', title: 'Accessoires', intro: 'Nœuds, bonnets et petites douceurs pour compléter la tenue.' },
-  { slug: 'parfums', name: 'Parfums', title: 'Parfums', intro: 'Eaux de senteur pour les enfants, eaux de parfum pour toute la famille.' },
+  { slug: 'parfums', name: 'Parfums', title: 'Parfums', alwaysShow: true, photo: 'photo-1647507653704-bde7f2d6dbf0', soon: 'Nos parfums arrivent très bientôt en boutique.', intro: 'Eaux de senteur pour les enfants, eaux de parfum pour toute la famille.' },
   { slug: 'promos', name: 'Promos', title: 'Promotions', intro: 'Nos pièces à prix doux, en quantité limitée.' },
 ];
 
@@ -110,7 +110,7 @@ export const PRODUCTS = [
     composition: 'Dessus suédine, semelle caoutchouc.', care: 'Brosser à sec.' },
 ];
 
-export const CATEGORIES = ALL_CATEGORIES.filter((c) => productsIn(c.slug).length > 0);
+export const CATEGORIES = ALL_CATEGORIES.filter((c) => c.alwaysShow || productsIn(c.slug).length > 0);
 
 export const productById = (id) => PRODUCTS.find((p) => p.id === id);
 export const categoryBySlug = (slug) => ALL_CATEGORIES.find((c) => c.slug === slug);
