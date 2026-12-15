@@ -1,4 +1,4 @@
-// Les 58 wilayas d'Algérie, avec la zone de livraison (voir SHIPPING_ZONES dans config.js)
+// Les 69 wilayas d'Algérie, avec la zone de livraison (voir SHIPPING_ZONES dans config.js)
 const RAW = [
   [1, 'Adrar', 'D'], [2, 'Chlef', 'B'], [3, 'Laghouat', 'C'], [4, 'Oum El Bouaghi', 'B'],
   [5, 'Batna', 'B'], [6, 'Béjaïa', 'B'], [7, 'Biskra', 'C'], [8, 'Béchar', 'C'],
@@ -15,6 +15,10 @@ const RAW = [
   [49, 'Timimoun', 'D'], [50, 'Bordj Badji Mokhtar', 'D'], [51, 'Ouled Djellal', 'C'], [52, 'Béni Abbès', 'D'],
   [53, 'In Salah', 'D'], [54, 'In Guezzam', 'D'], [55, 'Touggourt', 'C'], [56, 'Djanet', 'D'],
   [57, 'El M’Ghair', 'C'], [58, 'El Meniaa', 'C'],
+  // wilayas créées en 2025
+  [59, 'Aflou', 'C'], [60, 'El Abiodh Sidi Cheikh', 'C'], [61, 'El Aricha', 'B'], [62, 'El Kantara', 'C'],
+  [63, 'Barika', 'B'], [64, 'Bou Saâda', 'C'], [65, 'Bir El Ater', 'C'], [66, 'Ksar El Boukhari', 'B'],
+  [67, 'Ksar Chellala', 'B'], [68, 'Aïn Oussara', 'C'], [69, 'Messaad', 'C'],
 ];
 
 export const WILAYAS = RAW.map(([code, name, zone]) => ({ code, name, zone }));

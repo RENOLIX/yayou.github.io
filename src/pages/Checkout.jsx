@@ -4,6 +4,8 @@ import Icon from '../components/Icon';
 import QtyStepper from '../components/QtyStepper';
 import { SHIPPING_ZONES, SHOP } from '../config';
 import { WILAYAS } from '../data/wilayas';
+import { RATES } from '../data/live';
+import { firebaseReady } from '../firebase-config';
 import { useStore } from '../context/StoreContext';
 import usePageTitle from '../lib/usePageTitle';
 import { asset, img, orderNumber, price } from '../lib/utils';
@@ -73,9 +75,16 @@ export default function Checkout() {
   const [showSummary, setShowSummary] = useState(false);
 
   const wilaya = WILAYAS.find((w) => String(w.code) === f.wilaya);
-  const zone = wilaya ? SHIPPING_ZONES[wilaya.zone] : null;
+  // tarifs réglés dans le panel (page Livraison), sinon tarifs par zone de config.js
+  const zone = useMemo(() => {
+    if (!wilaya) return null;
+    const base = SHIPPING_ZONES[wilaya.zone];
+    const r = RATES[wilaya.code];
+    if (!r) return base;
+    return { home: r.domicile ?? base.home, desk: r.bureau ?? null, delay: r.delay || base.delay };
+  }, [wilaya]);
   const free = SHOP.freeShippingFrom && subtotal >= SHOP.freeShippingFrom;
-  const shipping = zone ? (free ? 0 : zone[f.mode]) : null;
+  const shipping = zone && zone[f.mode] !== null ? (free ? 0 : zone[f.mode]) : null;
   const total = subtotal + (shipping ?? 0);
 
   const set = (k) => (e) => {
@@ -90,6 +99,7 @@ export default function Checkout() {
     e.preventDefault();
     setTouched(true);
     const errs = validate(f);
+    if (zone && zone[f.mode] === null) errs.mode = 'Pas de bureau de livraison dans cette wilaya : choisissez la livraison à domicile.';
     setErrors(errs);
     if (Object.keys(errs).length) {
       const first = document.getElementById(`co-${Object.keys(errs)[0]}`);
@@ -107,7 +117,32 @@ export default function Checkout() {
       payment: 'Paiement à la livraison',
       status: 'En attente de confirmation',
     };
-    if (SHOP.orderWebhook) {
+    let sent = false;
+    if (firebaseReady) {
+      try {
+        const { createOrder } = await import('../cloud.js');
+        order.id = await createOrder({
+          number: order.id, status: 'nouvelle', stockApplied: false,
+          customer: { fullName: order.customer.name, phone: order.customer.phone },
+          shipping: {
+            wilayaCode: wilaya.code, wilaya: wilaya.name, commune: order.customer.commune,
+            mode: f.mode === 'home' ? 'domicile' : 'bureau', address: order.customer.address, fee: order.shipping,
+          },
+          items: items.map((it) => ({
+            productId: it.id, name: it.product.name, option: it.option ?? '',
+            optionIndex: Math.max(-1, (it.product.options || []).findIndex((o) => o.label === it.option)),
+            qty: it.qty, unitPrice: it.unit, lineTotal: it.total, image: it.product.photo || '',
+          })),
+          subtotal, total, note: order.customer.note || null, lang: 'fr',
+        }, orderNumber);
+        sent = true;
+      } catch {
+        setSending(false);
+        setErrors({ send: 'La commande n’a pas pu être envoyée. Vérifiez votre connexion et réessayez.' });
+        return;
+      }
+    }
+    if (sent) { /* déjà enregistrée dans Firebase */ } else if (SHOP.orderWebhook) {
       try {
         await fetch(SHOP.orderWebhook, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(order) });
       } catch { /* the order is still kept locally and can be sent on WhatsApp */ }
@@ -187,7 +222,7 @@ export default function Checkout() {
                     <input type="radio" name="mode" value={m.k} checked={f.mode === m.k} onChange={set('mode')} />
                     <Icon name={m.icon} size={24} stroke={1.4} />
                     <span><strong>{m.t}</strong>{m.d}</span>
-                    <em>{zone ? (free ? 'Offerte' : price(zone[m.k])) : '—'}</em>
+                    <em>{!zone ? '—' : zone[m.k] === null ? 'Indisponible' : free ? 'Offerte' : price(zone[m.k])}</em>
                   </label>
                 ))}
               </div>
@@ -210,7 +245,11 @@ export default function Checkout() {
               </div>
             </fieldset>
 
-            {touched && Object.keys(errors).length > 0 && (
+            {errors.send ? (
+              <p className="form-alert" role="alert">{errors.send}</p>
+            ) : errors.mode ? (
+              <p className="form-alert" role="alert">{errors.mode}</p>
+            ) : touched && Object.keys(errors).length > 0 && (
               <p className="form-alert" role="alert">Quelques informations manquent : vérifiez les champs en rouge.</p>
             )}
 

@@ -180,7 +180,7 @@ function Product({ id }) {
               </Accordion>
             )}
             <Accordion title="Livraison">
-              <p>À domicile ou au bureau du transporteur, dans les 58 wilayas. Le prix exact s’affiche à la commande selon votre wilaya.</p>
+              <p>À domicile ou au bureau du transporteur, dans les 69 wilayas. Le prix exact s’affiche à la commande selon votre wilaya.</p>
               <Link to="/livraison" className="link-arrow">Tarifs et délais</Link>
             </Accordion>
             <Accordion title="Paiement">

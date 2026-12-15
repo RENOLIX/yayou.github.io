@@ -11,7 +11,7 @@ const P = (name) => `produits/${name}`;
 
 // Une catégorie sans produit (bébé, accessoires…) est masquée partout jusqu’à ce qu’on
 // y ajoute un article, sauf si elle a `alwaysShow` (parfums : « bientôt disponible »).
-const ALL_CATEGORIES = [
+export const ALL_CATEGORIES = [
   { slug: 'hiver', name: 'Hiver', accent: true, photo: P('ensemble-robe-noeud-veste'), pos: '50% 45%',
     title: 'Un conte d’hiver', intro: 'Mailles, vestes douillettes et blousons fourrés pour les jours froids.' },
   { slug: 'fille', name: 'Fille', photo: P('ensemble-veste-tweed-velours'), pos: '50% 22%',
@@ -110,7 +110,55 @@ export const PRODUCTS = [
     composition: 'Dessus suédine, semelle caoutchouc.', care: 'Brosser à sec.' },
 ];
 
-export const CATEGORIES = ALL_CATEGORIES.filter((c) => c.alwaysShow || productsIn(c.slug).length > 0);
+// catégories visibles (recalculées quand le panel publie un nouveau catalogue)
+export const CATEGORIES = [];
+function refreshCategories() {
+  CATEGORIES.splice(0, CATEGORIES.length, ...ALL_CATEGORIES.filter((c) => c.alwaysShow || productsIn(c.slug).length > 0));
+}
+refreshCategories();
+
+// ---------- Catalogue publié depuis le panel ----------
+const LOCAL_CATS = ALL_CATEGORIES.map((c) => ({ ...c }));
+
+/** Résumé publié par le panel (pub/catalog) → produit de la boutique */
+function fromSummary(id, raw) {
+  const x = JSON.parse(raw);
+  const c = x.c || [];
+  return {
+    id, name: x.n, category: c[0] || '', collections: c.slice(1), type: x.t || '', line: x.l || '', color: x.col || '',
+    optionName: x.on || 'Taille', price: x.p, oldPrice: x.o || undefined,
+    photo: (x.i || [])[0] || '', images: (x.i || []).length > 1 ? x.i : undefined,
+    options: (x.v || []).map(([label, price, stock]) => ({ label, soldOut: stock === 0, ...(price && price !== x.p ? { price } : {}) })),
+    soldOut: !(x.v || []).length && x.st === 0,
+    description: x.d || '', composition: x.cp || '', care: x.ca || '',
+    isNew: Boolean(x.nw), best: Boolean(x.bs), rank: x.r || 0, active: x.a !== 0,
+  };
+}
+
+/** Remplace le catalogue de départ par celui du panel (produits, catégories). */
+export function applyCatalog({ items, tree }) {
+  if (items) {
+    const list = [];
+    for (const [id, raw] of Object.entries(items)) {
+      try { const p = fromSummary(id, raw); if (p.active) list.push(p); } catch { /* fiche illisible */ }
+    }
+    list.sort((a, b) => a.rank - b.rank);
+    PRODUCTS.splice(0, PRODUCTS.length, ...list);
+  }
+  if (tree) {
+    const cats = tree.map((t) => {
+      const base = LOCAL_CATS.find((c) => c.slug === t.slug) || {};
+      return {
+        ...base, slug: t.slug, name: t.label, title: base.slug === 'hiver' ? base.title : t.label,
+        intro: t.intro ?? base.intro ?? '', photo: t.img || base.photo,
+        types: (t.children || []).map((k) => k.label),
+      };
+    });
+    if (!cats.some((c) => c.slug === 'promos')) cats.push(LOCAL_CATS.find((c) => c.slug === 'promos'));
+    ALL_CATEGORIES.splice(0, ALL_CATEGORIES.length, ...cats);
+  }
+  refreshCategories();
+}
 
 export const productById = (id) => PRODUCTS.find((p) => p.id === id);
 export const categoryBySlug = (slug) => ALL_CATEGORIES.find((c) => c.slug === slug);

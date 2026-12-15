@@ -1,3 +1,5 @@
+import { mediaSrc } from '../data/live.js';
+
 const nf = new Intl.NumberFormat('fr-FR');
 
 /** 5900 → "5 900 DA" */
@@ -11,6 +13,9 @@ export const asset = (p) => `${import.meta.env.BASE_URL}${p.replace(/^\//, '')}`
  * `view` = [focalX, focalY, zoom] crops a detail view from the same photo.
  */
 export function img(photo, w, h = w, view) {
+  if (!photo) return '';
+  // photo envoyée depuis le panel (gardée dans Firebase)
+  if (photo.startsWith('m:')) return mediaSrc(photo);
   // local catalogue photo: produits/<nom> → the 500 or 1100 px webp
   if (photo.startsWith('produits/')) return asset(`${photo}-${w <= 500 ? 500 : 1100}.webp`);
   if (!photo.startsWith('photo-')) return asset(photo);
@@ -23,6 +28,7 @@ export function img(photo, w, h = w, view) {
 }
 
 export function srcSet(photo, w, ratio = 1, view) {
+  if (!photo || photo.startsWith('m:')) return undefined;
   if (photo.startsWith('produits/')) return `${img(photo, w)} 1x, ${img(photo, w * 2)} 2x`;
   if (!photo.startsWith('photo-')) return undefined;
   return [1, 2].map((d) => `${img(photo, w * d, Math.round(w * ratio * d), view)} ${d}x`).join(', ');

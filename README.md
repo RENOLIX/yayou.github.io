@@ -1,7 +1,7 @@
 # Yayou Kids
 
 Boutique en ligne de vêtements pour enfants et de parfums.
-Prix en dinars (DA), paiement à la livraison, livraison à domicile ou au bureau dans les 58 wilayas.
+Prix en dinars (DA), paiement à la livraison, livraison à domicile ou au bureau dans les 69 wilayas.
 
 Fait avec React 19, Vite et React Router. Déploiement automatique sur GitHub Pages à chaque push sur `main`.
 
@@ -54,3 +54,13 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # génère dist/
 ```
+
+## Panel admin
+
+Adresse : `https://renolix.github.io/yayou.github.io/admin/`
+
+- Projet Firebase : `yayyo-b441f` (Authentication par e-mail, sans confirmation ; base Firestore en Europe).
+- Premier lancement : la page propose de **créer le compte administrateur**. Ensuite, la page Équipe ajoute les employés.
+- Tableau de bord → **Importer le catalogue actuel** : copie les produits de `src/data/products.js` dans Firebase. Après ça, tout se gère dans le panel : produits, photos, tailles et stock, catégories, tarifs de livraison par wilaya, commandes et export Yalidine.
+- Les commandes passées sur le site arrivent dans le panel (page Commandes).
+- Règles de sécurité : `firestore.rules` (à recoller dans Firestore → Règles si elles changent).

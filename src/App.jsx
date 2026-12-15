@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { startLive, useLive } from './data/live';
 import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import CartDrawer from './components/CartDrawer';
 import Footer from './components/Footer';
@@ -46,6 +47,8 @@ function StoreLayout() {
 }
 
 export default function App() {
+  useLive();
+  useEffect(() => { startLive(); }, []);
   return (
     <>
       <ScrollManager />
