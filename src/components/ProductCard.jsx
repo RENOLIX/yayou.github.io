@@ -55,11 +55,6 @@ export default function ProductCard({ product: p, eager = false }) {
             decoding="async"
           />
         </Link>
-        <div className="card__badges">
-          {off > 0 && <span className="badge badge--sale">-{off}%</span>}
-          {p.isNew && <span className="badge">Nouveau</span>}
-          {p.badge && !off && <span className="badge badge--soft">{p.badge}</span>}
-        </div>
 
         {picking && (
           <div className="card__picker" ref={pickerRef} role="dialog" aria-label={`Choisir ${p.optionName?.toLowerCase()}`}>

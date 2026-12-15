@@ -118,7 +118,6 @@ function Product({ id }) {
           <div className="product__price">
             <strong className={off ? 'is-sale' : undefined}>{price(unit)}</strong>
             {p.oldPrice && !opt?.price && <s>{price(p.oldPrice)}</s>}
-            {off > 0 && <span className="badge badge--sale">-{off}%</span>}
           </div>
 
           <p className="product__stock">En stock, expédié sous 24 à 48 h</p>
