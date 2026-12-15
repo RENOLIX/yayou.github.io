@@ -39,7 +39,7 @@ export default function Shop({ search = false }) {
   return (
     <div className="shop">
       <header className="shop__head" data-has-photo={!!cat?.photo}>
-        {cat?.photo && <img className="shop__photo" src={img(cat.photo, 1600, 520, [0.5, 0.35, 1])} alt="" />}
+        {cat?.photo && <img className="shop__photo" src={img(cat.photo, 1600, 520, [0.5, 0.35, 1])} style={{ objectPosition: cat.pos }} alt="" />}
         <div className="shop__title">
           <nav className="crumbs" aria-label="Fil d’Ariane">
             <Link to="/">Accueil</Link><span className="crumbs__sep" aria-hidden="true">/</span>
@@ -88,7 +88,7 @@ export default function Shop({ search = false }) {
       ) : (
         <div className="empty">
           <p className="empty__title">Rien à afficher pour le moment</p>
-          <p>{search ? 'Vérifiez l’orthographe ou essayez un mot plus simple, comme « robe » ou « parfum ».' : 'Retirez le filtre pour voir toute la catégorie.'}</p>
+          <p>{search ? 'Vérifiez l’orthographe ou essayez un mot plus simple, comme « ensemble » ou « baskets ».' : 'Retirez le filtre pour voir toute la catégorie.'}</p>
           <Link to="/boutique/tout" className="btn btn--dark">Voir toute la boutique</Link>
         </div>
       )}

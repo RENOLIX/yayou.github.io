@@ -6,7 +6,7 @@ import { img, price } from '../lib/utils';
 import Drawer from './Drawer';
 import Icon from './Icon';
 
-const POPULAR = ['Robe', 'Doudoune', 'Pull', 'Bottines', 'Body', 'Parfum enfant'];
+const POPULAR = ['Ensemble', 'Blouson', 'Tweed', 'Jupe écossaise', 'Baskets', 'Mocassins'];
 
 export default function SearchOverlay() {
   const { panel, closePanel } = useStore();
@@ -55,7 +55,7 @@ export default function SearchOverlay() {
             </div>
           </div>
         ) : results.length === 0 ? (
-          <p className="search-sheet__none">Aucun produit pour « {q} ». Essayez « robe » ou « parfum ».</p>
+          <p className="search-sheet__none">Aucun produit pour « {q} ». Essayez « ensemble » ou « baskets ».</p>
         ) : (
           <>
             <ul className="search-sheet__results">

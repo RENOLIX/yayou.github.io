@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import { Reassurance } from '../components/Footer';
 import { CATEGORIES, productsIn } from '../data/products';
-import { asset, img } from '../lib/utils';
+import { asset, img, srcSet } from '../lib/utils';
 import usePageTitle from '../lib/usePageTitle';
 
 function Hero() {
@@ -49,7 +49,7 @@ function Editorial({ photo, title, text, to, cta, flip, tone }) {
   return (
     <section className={`editorial${flip ? ' editorial--flip' : ''}`} data-tone={tone}>
       <Link to={to} className="editorial__media" tabIndex={-1} aria-hidden="true">
-        <img src={img(photo, 900, 1000)} srcSet={`${img(photo, 900, 1000)} 1x, ${img(photo, 1600, 1780)} 2x`} alt="" loading="lazy" />
+        <img src={img(photo, 900, 1000)} srcSet={srcSet(photo, 600)} alt="" loading="lazy" />
       </Link>
       <div className="editorial__copy">
         <h2>{title}</h2>
@@ -70,36 +70,34 @@ export default function Home() {
       <nav className="cats" aria-label="Catégories">
         {tiles.map((c, n) => (
           <Link key={c.slug} to={`/boutique/${c.slug}`} className="cats__item" style={{ '--i': n }}>
-            <span className="cats__img"><img src={img(c.photo, 240, 300)} srcSet={`${img(c.photo, 240, 300)} 1x, ${img(c.photo, 480, 600)} 2x`} alt="" loading="lazy" /></span>
+            <span className="cats__img"><img src={img(c.photo, 240, 300)} srcSet={srcSet(c.photo, 240)} style={{ objectPosition: c.pos }} alt="" loading="lazy" /></span>
             <span className="cats__name">{c.name}</span>
           </Link>
         ))}
       </nav>
 
-      <Rail title="La collection d’hiver" intro="Doudounes, mailles et bottines pour les jours froids." to="/boutique/hiver" products={productsIn('hiver').slice(0, 10)} />
+      <Rail title="La collection d’hiver" intro="Ensembles en maille, vestes douillettes et blousons fourrés." to="/boutique/hiver" products={productsIn('hiver').slice(0, 10)} />
 
       <Editorial
-        photo="photo-1689699544816-05b02ea9ee0b"
-        title="Des parfums tout en douceur"
-        text="Eaux de senteur légères pour les enfants dès 3 ans, eaux de parfum pour les grands. En 50 ou 100 ml."
-        to="/boutique/parfums"
-        cta="Découvrir les parfums"
-        tone="blush"
-      />
-
-      <Rail title="Parfums" to="/boutique/parfums" products={productsIn('parfums').slice(0, 5)} />
-
-      <Editorial
-        photo="photo-1766918780914-5df4a5a98c44"
-        title="Pour les tout-petits"
-        text="Bodies, t-shirts et ensembles naissance, du 1 au 24 mois. De quoi préparer la valise de maternité."
-        to="/boutique/bebe"
-        cta="Voir l’univers bébé"
-        flip
+        photo="produits/ensemble-gilet-sherpa-cargo"
+        title="Des ensembles garçon déjà assortis"
+        text="Gilet, pull et pantalon pensés ensemble : une tenue complète en une seule commande, de 2 à 12 ans."
+        to="/boutique/garcon"
+        cta="Voir les ensembles garçon"
         tone="sky"
       />
 
-      <Rail title="Bébé & chaussures" to="/boutique/bebe" products={[...productsIn('bebe').slice(0, 3), ...productsIn('chaussures').slice(0, 2)]} />
+      <Rail title="Chaussures" intro="Baskets et mocassins, du 20 au 38." to="/boutique/chaussures" products={productsIn('chaussures')} />
+
+      <Editorial
+        photo="produits/ensemble-robe-noeud-veste"
+        title="La tenue complète, jusqu’aux barrettes"
+        text="Robe en maille, veste caramel, collants et nœuds assortis : tout est dans le colis."
+        to="/produit/ensemble-robe-noeud-veste"
+        cta="Voir la tenue"
+        flip
+        tone="blush"
+      />
 
       <Rail title="Petits prix" intro="Quantités limitées." to="/boutique/promos" products={productsIn('promos').slice(0, 5)} />
 

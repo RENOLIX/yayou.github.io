@@ -6,7 +6,7 @@ import { asset, img } from '../lib/utils';
 import Drawer from './Drawer';
 import Icon from './Icon';
 
-const FEATURED = ['hiver', 'fille', 'garcon', 'bebe', 'parfums'];
+const FEATURED = ['hiver', 'fille', 'garcon', 'chaussures', 'bebe', 'parfums'];
 
 export default function MenuDrawer() {
   const { panel, closePanel, favorites, count, openPanel } = useStore();
@@ -50,15 +50,15 @@ export default function MenuDrawer() {
         <div className="menu-level" aria-hidden={!!sub} inert={!!sub}>
           <form className="menu-search" onSubmit={onSearch} role="search">
             <Icon name="search" size={20} />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Robe, doudoune, parfum…" aria-label="Rechercher un produit" />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ensemble, blouson, baskets…" aria-label="Rechercher un produit" />
           </form>
 
           <div className="menu-tiles" role="list">
-            {FEATURED.map((slug, n) => {
+            {FEATURED.filter((slug) => CATEGORIES.some((x) => x.slug === slug && x.photo)).map((slug, n) => {
               const c = CATEGORIES.find((x) => x.slug === slug);
               return (
                 <Link key={slug} role="listitem" to={`/boutique/${slug}`} onClick={closePanel} className="menu-tile" style={{ '--i': n }}>
-                  <img src={img(c.photo, 220, 280)} alt="" loading="lazy" />
+                  <img src={img(c.photo, 220, 280)} style={{ objectPosition: c.pos }} alt="" loading="lazy" />
                   <span>{c.name}</span>
                 </Link>
               );
@@ -106,7 +106,7 @@ export default function MenuDrawer() {
                 Retour
               </button>
               <Link to={`/boutique/${subCat.slug}`} onClick={closePanel} className="menu-banner">
-                <img src={img(subCat.photo, 760, 420, [0.5, 0.3, 1])} alt="" />
+                <img src={img(subCat.photo, 760, 420, [0.5, 0.3, 1])} style={{ objectPosition: subCat.pos }} alt="" />
                 <span>{subCat.title}<small>Tout voir</small></span>
               </Link>
               <ul className="menu-list">

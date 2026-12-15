@@ -6,20 +6,15 @@ import QtyStepper from '../components/QtyStepper';
 import { PRODUCTS, categoryBySlug, productById } from '../data/products';
 import { useStore } from '../context/StoreContext';
 import usePageTitle from '../lib/usePageTitle';
-import { discount, img, price } from '../lib/utils';
+import { discount, img, price, srcSet } from '../lib/utils';
 import NotFound from './NotFound';
 
 function Gallery({ p }) {
-  const [fx, fy] = p.focal ?? [0.5, 0.5];
-  const views = [
-    [fx, fy, 1],
-    [fx, Math.max(0.2, fy - 0.08), 1.7],
-    [Math.min(0.8, fx + 0.06), Math.min(0.8, fy + 0.12), 2.4],
-  ];
+  const views = p.images ?? [p.photo];
   const [active, setActive] = useState(0);
 
   return (
-    <div className="gallery">
+    <div className="gallery" data-single={views.length < 2}>
       <div className="gallery__thumbs" role="tablist" aria-label="Photos du produit">
         {views.map((v, n) => (
           <button
@@ -30,7 +25,7 @@ function Gallery({ p }) {
             aria-label={`Photo ${n + 1}`}
             onClick={() => setActive(n)}
           >
-            <img src={img(p.photo, 120, 150, v)} alt="" />
+            <img src={img(v, 120)} alt="" />
           </button>
         ))}
       </div>
@@ -38,8 +33,8 @@ function Gallery({ p }) {
         {views.map((v, n) => (
           <img
             key={n}
-            src={img(p.photo, 900, 1100, v)}
-            srcSet={`${img(p.photo, 900, 1100, v)} 1x, ${img(p.photo, 1400, 1711, v)} 2x`}
+            src={img(v, 1100)}
+            srcSet={srcSet(v, 600)}
             alt={n === 0 ? p.name : ''}
             data-active={active === n}
             loading={n === 0 ? 'eager' : 'lazy'}

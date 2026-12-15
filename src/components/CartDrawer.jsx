@@ -20,12 +20,14 @@ export function FreeShippingBar({ subtotal }) {
 }
 
 export default function CartDrawer() {
-  const { panel, closePanel, items, count, subtotal, setQty, remove, add } = useStore();
+  const { panel, closePanel, items, count, subtotal, setQty, remove } = useStore();
   const open = panel === 'cart';
   const navigate = useNavigate();
 
   const inCart = new Set(items.map((i) => i.id));
-  const upsell = PRODUCTS.filter((p) => p.category === 'parfums' && !inCart.has(p.id)).slice(0, 3);
+  // suggest shoes when the cart holds clothes, and clothes when it holds only shoes
+  const shoesOnly = items.length > 0 && items.every((i) => i.product.category === 'chaussures');
+  const upsell = PRODUCTS.filter((p) => (shoesOnly ? p.category !== 'chaussures' : p.category === 'chaussures') && !inCart.has(p.id)).slice(0, 3);
 
   return (
     <Drawer open={open} side="right" onClose={closePanel} label="Panier" className="cart-drawer">
@@ -43,7 +45,7 @@ export default function CartDrawer() {
           <p>Il n’attend que vos coups de cœur.</p>
           <div className="cart-empty__links">
             <Link to="/boutique/hiver" onClick={closePanel} className="btn btn--dark">Collection hiver</Link>
-            <Link to="/boutique/parfums" onClick={closePanel} className="btn btn--line">Parfums</Link>
+            <Link to="/boutique/chaussures" onClick={closePanel} className="btn btn--line">Chaussures</Link>
           </div>
         </div>
       ) : (
@@ -73,15 +75,15 @@ export default function CartDrawer() {
 
           {upsell.length > 0 && (
             <div className="cart-upsell">
-              <p>Un parfum pour compléter ?</p>
+              <p>{shoesOnly ? 'La tenue qui va avec ?' : 'Les chaussures qui vont avec ?'}</p>
               <div className="cart-upsell__row">
                 {upsell.map((p) => (
                   <div key={p.id} className="cart-upsell__item">
                     <Link to={`/produit/${p.id}`} onClick={closePanel}><img src={img(p.photo, 140)} alt="" loading="lazy" /></Link>
                     <span>{p.name.split(',')[0]}</span>
-                    <button type="button" onClick={() => add(p.id, p.options?.[0]?.label, 1, { open: false })} aria-label={`Ajouter ${p.name}`}>
-                      {price(p.options?.[0]?.price ?? p.price)} <Icon name="plus" size={14} stroke={2} />
-                    </button>
+                    <Link to={`/produit/${p.id}`} onClick={closePanel} className="cart-upsell__price" aria-label={`Choisir la taille : ${p.name}`}>
+                      {price(p.price)}
+                    </Link>
                   </div>
                 ))}
               </div>
