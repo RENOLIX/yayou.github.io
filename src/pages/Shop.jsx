@@ -3,7 +3,6 @@ import ProductCard from '../components/ProductCard';
 import Icon from '../components/Icon';
 import { CATEGORIES, PRODUCTS, categoryBySlug, productsIn, searchProducts } from '../data/products';
 import usePageTitle from '../lib/usePageTitle';
-import { img } from '../lib/utils';
 import NotFound from './NotFound';
 
 const SORTS = {
@@ -38,8 +37,7 @@ export default function Shop({ search = false }) {
 
   return (
     <div className="shop">
-      <header className="shop__head" data-has-photo={!!cat?.photo}>
-        {cat?.photo && <img className="shop__photo" src={img(cat.photo, 1600, 520, [0.5, 0.35, 1])} style={{ objectPosition: cat.pos }} alt="" />}
+      <header className="shop__head">
         <div className="shop__title">
           <nav className="crumbs" aria-label="Fil d’Ariane">
             <Link to="/">Accueil</Link><span className="crumbs__sep" aria-hidden="true">/</span>

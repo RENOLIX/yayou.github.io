@@ -156,8 +156,6 @@ html { scrollbar-color: var(--line-2) transparent; scrollbar-width: thin; }
   white-space: nowrap;
 }
 .announce__msg[data-active="true"] { opacity: 1; transform: none; transition: opacity .3s .15s; }
-.announce__msg svg { color: var(--sky); }
-.site-top[data-overlay="true"] .announce__msg svg { color: #cfe8f8; }
 
 .header__row {
   height: var(--row-h); display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
