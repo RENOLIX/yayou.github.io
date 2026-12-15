@@ -21,6 +21,7 @@ function Hero() {
           />
           <Link to="/boutique/hiver" className="hero__cta">Découvrir</Link>
         </div>
+        <div className="hero__snow" aria-hidden="true"><span /><span /></div>
       </div>
       {/* the title is painted into the photo; this copy is for screen readers and search engines */}
       <h1 id="hero-title" className="sr-only">Un conte d’hiver, Alger</h1>
