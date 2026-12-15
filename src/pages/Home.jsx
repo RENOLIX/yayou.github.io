@@ -2,12 +2,10 @@ import { Link } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import { Reassurance } from '../components/Footer';
 import { CATEGORIES, productsIn } from '../data/products';
-import { useStore } from '../context/StoreContext';
 import { asset, img } from '../lib/utils';
 import usePageTitle from '../lib/usePageTitle';
 
 function Hero() {
-  const { paused } = useStore();
   return (
     <section className="hero" aria-labelledby="hero-title">
       <div className="hero__media">
@@ -23,7 +21,6 @@ function Hero() {
           />
           <Link to="/boutique/hiver" className="hero__cta">Découvrir</Link>
         </div>
-        <div className="hero__snow" data-paused={paused} aria-hidden="true"><span /><span /></div>
       </div>
       {/* the title is painted into the photo; this copy is for screen readers and search engines */}
       <h1 id="hero-title" className="sr-only">Un conte d’hiver, Alger</h1>

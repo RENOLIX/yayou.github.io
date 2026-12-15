@@ -126,7 +126,7 @@ function Product({ id }) {
             {off > 0 && <span className="badge badge--sale">-{off}%</span>}
           </div>
 
-          <p className="product__stock"><span /> En stock, expédié sous 24 à 48 h</p>
+          <p className="product__stock">En stock, expédié sous 24 à 48 h</p>
           <p className="product__desc">{p.description}</p>
 
           {p.options?.length > 0 && (

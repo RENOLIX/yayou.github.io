@@ -71,8 +71,6 @@ export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [hover, setHover] = useState(false);
   const [mega, setMega] = useState(null);
-  const [bump, setBump] = useState(false);
-  const prevCount = useRef(count);
   const megaTimer = useRef();
 
   useEffect(() => {
@@ -84,17 +82,6 @@ export default function Header() {
 
   useEffect(() => { setMega(null); }, [pathname]);
 
-  // little bounce on the bag when something is added
-  useEffect(() => {
-    if (count > prevCount.current) {
-      setBump(true);
-      const t = setTimeout(() => setBump(false), 450);
-      prevCount.current = count;
-      return () => clearTimeout(t);
-    }
-    prevCount.current = count;
-    return undefined;
-  }, [count]);
 
   const overlay = isHome && !scrolled && !hover && !mega;
   const navCats = CATEGORIES;
@@ -148,7 +135,7 @@ export default function Header() {
             <Link to="/compte" className="icon-btn" aria-label="Mon espace">
               <Icon name="user" size={24} />
             </Link>
-            <button type="button" className="icon-btn bag" data-bump={bump} onClick={() => openPanel('cart')} aria-label={`Ouvrir le panier, ${count} article${count > 1 ? 's' : ''}`}>
+            <button type="button" className="icon-btn bag" onClick={() => openPanel('cart')} aria-label={`Ouvrir le panier, ${count} article${count > 1 ? 's' : ''}`}>
               <Icon name="bag" size={25} />
               <span className="bag__count" data-empty={count === 0}>{count}</span>
             </button>
