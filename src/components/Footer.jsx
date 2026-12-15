@@ -47,17 +47,20 @@ export default function Footer() {
           <Link to="/favoris">Mes favoris</Link>
           <Link to="/livraison#tailles">Guide des tailles</Link>
         </nav>
-        <div className="footer__col">
-          <p>Contact</p>
-          {SHOP.phone && <a href={`tel:${SHOP.phone.replace(/\s/g, '')}`}><Icon name="phone" size={18} /> {SHOP.phone}</a>}
-          {SHOP.whatsapp && <a href={`https://wa.me/${SHOP.whatsapp}`} target="_blank" rel="noreferrer"><Icon name="chat" size={18} /> WhatsApp</a>}
-          {SHOP.email && <a href={`mailto:${SHOP.email}`}>{SHOP.email}</a>}
-          <span className="footer__pay"><Icon name="cash" size={18} /> Paiement à la livraison, en DA</span>
-        </div>
+        {(SHOP.phone || SHOP.whatsapp || SHOP.email) && (
+          <div className="footer__col">
+            <p>Contact</p>
+            {SHOP.phone && <a href={`tel:${SHOP.phone.replace(/\s/g, '')}`}><Icon name="phone" size={18} /> {SHOP.phone}</a>}
+            {SHOP.whatsapp && <a href={`https://wa.me/${SHOP.whatsapp}`} target="_blank" rel="noreferrer"><Icon name="chat" size={18} /> WhatsApp</a>}
+            {SHOP.email && <a href={`mailto:${SHOP.email}`}>{SHOP.email}</a>}
+          </div>
+        )}
       </div>
       <div className="footer__legal">
         <span>© {year} Yayou Kids</span>
-        <span>Photos produits de démonstration : Unsplash</span>
+        <a href="https://sitemagique.com" target="_blank" rel="noopener" className="footer__credit">
+          Developed by <strong>SITEMAGIQUE</strong>
+        </a>
       </div>
     </footer>
   );
