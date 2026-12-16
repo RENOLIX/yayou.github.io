@@ -4,10 +4,9 @@ import { defineConfig } from 'vite'
 
 const page = (p) => fileURLToPath(new URL(p, import.meta.url))
 
-// Publié sur https://renolix.github.io/yayou.github.io/ : deux pages, la boutique et le panel /admin/.
-// En local (npm run dev) le site tourne à la racine.
-export default defineConfig(({ command }) => ({
-  base: process.env.SITE_BASE || (command === 'build' ? '/yayou.github.io/' : '/'),
+// Publié sur https://yayoukids.com/ (domaine branché sur GitHub Pages) : deux pages, la boutique et le panel /admin/.
+export default defineConfig(() => ({
+  base: process.env.SITE_BASE || '/',
   plugins: [react()],
   build: {
     chunkSizeWarningLimit: 1200,

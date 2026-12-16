@@ -57,7 +57,7 @@ npm run build    # génère dist/
 
 ## Panel admin
 
-Adresse : `https://renolix.github.io/yayou.github.io/admin/`
+Adresse : `https://yayoukids.com/admin/`
 
 - Projet Firebase : `yayyo-b441f` (Authentication par e-mail, sans confirmation ; base Firestore en Europe).
 - Premier lancement : la page propose de **créer le compte administrateur**. Ensuite, la page Équipe ajoute les employés.
