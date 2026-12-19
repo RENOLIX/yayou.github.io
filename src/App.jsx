@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { startLive, useLive } from './data/live';
 import { Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import CartDrawer from './components/CartDrawer';
+import ErrorBoundary from './components/ErrorBoundary';
 import Footer from './components/Footer';
 import Header from './components/Header';
 import MenuDrawer from './components/MenuDrawer';
@@ -37,7 +38,7 @@ function StoreLayout() {
       <a href="#contenu" className="skip-link">Aller au contenu</a>
       <Header />
       <main id="contenu" className={pathname === '/' ? 'main main--home' : 'main'}>
-        <Outlet />
+        <ErrorBoundary resetKey={pathname}><Outlet /></ErrorBoundary>
       </main>
       <Footer />
       <MenuDrawer />

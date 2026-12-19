@@ -220,12 +220,12 @@ export const saveShipping = (rates) => setDoc(doc(db, 'settings', 'shipping'), {
 /** Liste à plat des catégories, avec leur chemin (« Soins visage › Sérums ») */
 export function flattenTree(tree) {
   const out = [];
-  const walk = (list, path, depth) => (list || []).forEach((c) => {
+  const walk = (list, path, depth, parent) => (list || []).forEach((c) => {
     const p = [...path, c.label];
-    out.push({ slug: c.slug, label: c.label, intro: c.intro || '', path: p.join(' › '), depth, hasChildren: Boolean(c.children?.length) });
-    walk(c.children, p, depth + 1);
+    out.push({ slug: c.slug, label: c.label, intro: c.intro || '', path: p.join(' › '), depth, parent, hasChildren: Boolean(c.children?.length) });
+    walk(c.children, p, depth + 1, parent || c.slug);
   });
-  walk(tree, [], 0);
+  walk(tree, [], 0, null);
   return out;
 }
 

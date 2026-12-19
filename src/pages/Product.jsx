@@ -86,7 +86,8 @@ function Product({ id }) {
 
   if (!p) return <NotFound />;
 
-  const cat = categoryBySlug(p.category);
+  // catégorie introuvable (renommée ou supprimée dans le panel) : on renvoie vers toute la boutique
+  const cat = categoryBySlug(p.category) ?? { slug: 'tout', name: 'Boutique' };
   const opt = p.options?.find((o) => o.label === option);
   const unit = opt?.price ?? p.price;
   const off = discount(p);

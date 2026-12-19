@@ -19,6 +19,19 @@ const blank = () => ({
   variants: [], track: false, stock: '', images: [], description: '', composition: '', care: '', active: true, isNew: true, best: false,
 });
 
+/** Un type choisi comme catégorie (anciennes fiches) devient sa catégorie parente + le type */
+function placed(flat, cats, type) {
+  const out = [];
+  let t = type;
+  cats.forEach((slug) => {
+    const c = flat.find((x) => x.slug === slug);
+    const real = c?.parent || slug;
+    if (c?.parent && !t) t = c.label;
+    if (!out.includes(real)) out.push(real);
+  });
+  return { categories: out, type: t };
+}
+
 function fromDoc(d) {
   return {
     name: d.name || '', categories: [...(d.categories || [])], type: d.type || '', line: d.line || '', color: d.color || '',
@@ -74,7 +87,11 @@ function EditorForm({ id, doc, catalog, onClose }) {
   const { me } = useSession();
   const toast = useToast();
   const { products, flat, tree } = catalog;
-  const [f, setF] = useState(() => (doc ? fromDoc(doc) : blank()));
+  const [f, setF] = useState(() => {
+    if (!doc) return blank();
+    const v = fromDoc(doc);
+    return { ...v, ...placed(flat, v.categories, v.type) };
+  });
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -115,7 +132,8 @@ function EditorForm({ id, doc, catalog, onClose }) {
   };
 
   // ---------- Catégories ----------
-  const catOptions = flat.map((c) => ({ value: c.slug, label: c.label, sub: c.depth ? c.path.split(' › ').slice(0, -1).join(' › ') : 'Catégorie principale' }));
+  // seules les vraies catégories du menu : les types (Ensembles, Robes…) se choisissent dans « Détails »
+  const catOptions = flat.filter((c) => c.depth === 0).map((c) => ({ value: c.slug, label: c.label }));
   const setMain = (slug) => set((v) => ({ categories: [slug, ...v.categories.slice(1).filter((x) => x !== slug)] }));
   const addCat = (slug) => set((v) => (v.categories.includes(slug) ? {} : { categories: [...v.categories, slug] }));
   const dropCat = (slug) => set((v) => ({ categories: v.categories.filter((x) => x !== slug) }));
@@ -169,7 +187,7 @@ function EditorForm({ id, doc, catalog, onClose }) {
     const variants = f.variants.map((v) => ({ label: v.label.trim(), price: Math.round(Number(v.price)), stock: v.stock === '' ? null : Math.max(0, Math.round(Number(v.stock))) }));
     const price = hasVariants ? Math.min(...variants.map((v) => v.price)) : Math.round(Number(f.price));
     const data = {
-      name: f.name.trim(), categories: f.categories, type: f.type.trim(), line: f.line.trim(), color: f.color.trim(), optionName: f.optionName,
+      name: f.name.trim(), ...placed(flat, f.categories, f.type.trim()), line: f.line.trim(), color: f.color.trim(), optionName: f.optionName,
       price, oldPrice: f.oldPrice && Number(f.oldPrice) > price ? Math.round(Number(f.oldPrice)) : null,
       variants, stock: hasVariants || !f.track ? null : Math.max(0, Math.round(Number(f.stock) || 0)),
       images: f.images, description: f.description.trim(), composition: f.composition.trim(), care: f.care.trim(),

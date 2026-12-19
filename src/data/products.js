@@ -135,16 +135,36 @@ function fromSummary(id, raw) {
   };
 }
 
+const slugOf = (v) => String(v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** Types du panel (ex. « garcon-ensembles ») → catégorie parente + nom du type */
+function typeIndex(tree) {
+  const map = new Map();
+  if (tree) {
+    tree.forEach((t) => (t.children || []).forEach((k) => map.set(k.slug, { parent: t.slug, label: k.label })));
+  } else {
+    LOCAL_CATS.forEach((c) => (c.types || []).forEach((label) => map.set(slugOf(`${c.slug}-${label}`), { parent: c.slug, label })));
+  }
+  return map;
+}
+
+/** Range le produit dans une catégorie qui existe sur le site, même si le panel a choisi un type */
+function placeProduct(p, types) {
+  const slugs = [p.category, ...p.collections].filter(Boolean);
+  const resolved = [];
+  let type = p.type;
+  for (const slug of slugs) {
+    const t = types.get(slug);
+    const real = t ? t.parent : slug;
+    if (t && !type) type = t.label;
+    if (!resolved.includes(real)) resolved.push(real);
+  }
+  const main = resolved.find((x) => x !== 'hiver' && ALL_CATEGORIES.some((c) => c.slug === x)) || resolved[0] || '';
+  return { ...p, category: main, collections: resolved.filter((x) => x !== main), type };
+}
+
 /** Remplace le catalogue de départ par celui du panel (produits, catégories). */
 export function applyCatalog({ items, tree }) {
-  if (items) {
-    const list = [];
-    for (const [id, raw] of Object.entries(items)) {
-      try { const p = fromSummary(id, raw); if (p.active) list.push(p); } catch { /* fiche illisible */ }
-    }
-    list.sort((a, b) => a.rank - b.rank);
-    PRODUCTS.splice(0, PRODUCTS.length, ...list);
-  }
   if (tree) {
     const cats = tree.map((t) => {
       const base = LOCAL_CATS.find((c) => c.slug === t.slug) || {};
@@ -156,6 +176,15 @@ export function applyCatalog({ items, tree }) {
     });
     if (!cats.some((c) => c.slug === 'promos')) cats.push(LOCAL_CATS.find((c) => c.slug === 'promos'));
     ALL_CATEGORIES.splice(0, ALL_CATEGORIES.length, ...cats);
+  }
+  if (items) {
+    const types = typeIndex(tree);
+    const list = [];
+    for (const [id, raw] of Object.entries(items)) {
+      try { const p = placeProduct(fromSummary(id, raw), types); if (p.active) list.push(p); } catch { /* fiche illisible */ }
+    }
+    list.sort((a, b) => a.rank - b.rank);
+    PRODUCTS.splice(0, PRODUCTS.length, ...list);
   }
   refreshCategories();
 }
