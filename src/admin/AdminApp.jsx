@@ -13,6 +13,8 @@ import Orders from './Orders.jsx';
 import Categories from './Categories.jsx';
 import Shipping from './Shipping.jsx';
 import Team from './Team.jsx';
+import { backfillSmallPhotos } from './data.js';
+import { useAdminCatalog } from './store.js';
 
 const BASE = import.meta.env.BASE_URL;
 const NAV = [
@@ -65,7 +67,10 @@ function Rail({ page, onNavigate }) {
 }
 
 function Shell() {
-  const { isAdmin } = useSession();
+  const { isAdmin, me } = useSession();
+  const { products } = useAdminCatalog();
+  // photos envoyées avant les petites versions : rattrapage discret en arrière-plan
+  useEffect(() => { if (products.length) backfillSmallPhotos(products, me?.uid); }, [products, me]);
   const [open, setOpen] = useState(false);
   const { page } = useRoute();
   useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [page]);

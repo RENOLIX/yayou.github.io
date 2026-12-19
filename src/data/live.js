@@ -1,8 +1,8 @@
 /* Catalogue en direct : ce que l'équipe publie depuis le panel (/admin/) remplace le catalogue
    de départ de products.js. Dernière version gardée dans le navigateur pour un affichage immédiat. */
 import { useSyncExternalStore } from 'react';
-import { firebaseReady } from '../firebase-config.js';
-import { applyCatalog } from './products.js';
+import { firebaseConfig, firebaseReady } from '../firebase-config.js';
+import { applyCatalog, PRODUCTS } from './products.js';
 
 const KEY = 'yk-live-v1';
 export const RATES = {}; // tarifs de livraison par wilaya, réglés dans le panel
@@ -26,6 +26,7 @@ let started = false;
 export function startLive() {
   if (started || !firebaseReady) return;
   started = true;
+  prefetchMedia(PRODUCTS.map((p) => p.photo));
   import('../cloud.js').then(({ fetchAll }) => fetchAll()).then((d) => {
     let prev = {};
     try { prev = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { /* rien */ }
@@ -37,24 +38,59 @@ export function startLive() {
     };
     try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { /* stockage plein */ }
     apply(next);
+    prefetchMedia(PRODUCTS.map((p) => p.photo));
     bump();
   }).catch(() => {});
 }
 
 // ---------- Photos envoyées depuis le panel (« m:<id> », gardées dans Firestore) ----------
-const media = new Map();
+// Lecture directe (sans attendre le SDK), petite version pour les vignettes (media/<id>_s),
+// et copie dans le cache du navigateur : à la visite suivante, la photo s'affiche aussitôt.
+const media = new Map(); // clé → data URL, ou null si introuvable
 const pending = new Set();
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+const CACHE = 'yk-media-v1';
+const mediaUrl = (docId) => `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/media/${docId}?key=${firebaseConfig.apiKey}`;
 
-export function mediaSrc(id) {
-  if (media.has(id)) return media.get(id) || BLANK;
-  if (!pending.has(id) && firebaseReady) {
-    pending.add(id);
-    import('../cloud.js').then(({ getMedia }) => getMedia(id.slice(2))).then((data) => {
-      media.set(id, data);
-      pending.delete(id);
-      bump();
-    }).catch(() => pending.delete(id));
+async function fetchMedia(docId) {
+  const url = mediaUrl(docId);
+  let cache = null;
+  try {
+    cache = await caches.open(CACHE);
+    const hit = await cache.match(url);
+    if (hit) return await hit.text();
+  } catch { /* cache indisponible (navigation privée…) */ }
+  const res = await fetch(url);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(String(res.status));
+  const data = (await res.json())?.fields?.data?.stringValue || null;
+  if (data && cache) cache.put(url, new Response(data)).catch(() => {});
+  return data;
+}
+
+function request(key, docId) {
+  if (pending.has(key) || !firebaseReady) return;
+  pending.add(key);
+  fetchMedia(docId).then((data) => { media.set(key, data); }).catch(() => { media.set(key, null); }).finally(() => { pending.delete(key); bump(); });
+}
+
+/** small : vignette (cartes, panier, miniatures) ; sinon la grande photo de la fiche */
+export function mediaSrc(id, small = false) {
+  const docId = id.slice(2);
+  if (small) {
+    const s = media.get(`${id}_s`);
+    if (s) return s;
+    if (s === undefined) { request(`${id}_s`, `${docId}_s`); if (!media.has(id)) return BLANK; }
+    // pas de petite version : la grande fait l'affaire
   }
-  return BLANK;
+  const full = media.get(id);
+  if (full) return full;
+  if (full === undefined) request(id, docId);
+  // en attendant la grande photo, la vignette déjà chargée
+  return media.get(`${id}_s`) || BLANK;
+}
+
+/** Lance tout de suite le chargement des vignettes du catalogue (sans attendre l'affichage) */
+export function prefetchMedia(photos) {
+  photos.filter((p) => p?.startsWith('m:')).forEach((p) => mediaSrc(p, true));
 }

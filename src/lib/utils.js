@@ -15,7 +15,7 @@ export const asset = (p) => `${import.meta.env.BASE_URL}${p.replace(/^\//, '')}`
 export function img(photo, w, h = w, view) {
   if (!photo) return '';
   // photo envoyée depuis le panel (gardée dans Firebase)
-  if (photo.startsWith('m:')) return mediaSrc(photo);
+  if (photo.startsWith('m:')) return mediaSrc(photo, w <= 600);
   // local catalogue photo: produits/<nom> → the 500 or 1100 px webp
   if (photo.startsWith('produits/')) return asset(`${photo}-${w <= 500 ? 500 : 1100}.webp`);
   if (!photo.startsWith('photo-')) return asset(photo);

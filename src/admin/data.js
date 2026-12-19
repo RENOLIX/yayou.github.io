@@ -84,16 +84,42 @@ export function stockOf(p) {
 
 // ---------- Photos ----------
 /** Compresse et enregistre une photo ; renvoie l'identifiant « m:<id> » utilisé dans les produits. */
+// Petite version (600 px, ~50 Ko) lue par les vignettes du site : media/<id>_s
+const SMALL = 600;
+const saveSmall = async (docId, source, square, uid) => {
+  const s = await compressImage(source, { square, max: SMALL });
+  await setDoc(doc(db, 'media', `${docId}_s`), { data: s.data, w: s.w, h: s.h, by: uid || null, createdAt: serverTimestamp() });
+};
+
 export async function uploadPhoto(file, uid, opts) {
   const { data, w, h } = await compressImage(file, opts);
   const ref = await addDoc(collection(db, 'media'), { data, w, h, by: uid || null, createdAt: serverTimestamp() });
+  await saveSmall(ref.id, file, opts?.square !== false, uid).catch(() => {});
   const id = `m:${ref.id}`;
   primeMedia(id, data);
   return id;
 }
 
+/** Crée la petite version des photos qui n'en ont pas encore (photos envoyées avant cette option). */
+let backfilled = false;
+export async function backfillSmallPhotos(products, uid) {
+  if (backfilled) return;
+  backfilled = true;
+  const ids = [...new Set(products.flatMap((p) => p.images || []).filter((x) => x?.startsWith('m:')).map((x) => x.slice(2)))];
+  for (const id of ids) {
+    try {
+      if ((await getDoc(doc(db, 'media', `${id}_s`))).exists()) continue;
+      const full = await getDoc(doc(db, 'media', id));
+      if (!full.exists()) continue;
+      const blob = await (await fetch(full.data().data)).blob();
+      await saveSmall(id, blob, true, uid);
+    } catch { /* on réessaiera à la prochaine ouverture */ }
+  }
+}
+
 export async function deletePhotos(ids) {
-  await Promise.all((ids || []).filter((id) => id?.startsWith('m:')).map((id) => deleteDoc(doc(db, 'media', id.slice(2))).catch(() => {})));
+  await Promise.all((ids || []).filter((id) => id?.startsWith('m:')).flatMap((id) => [id.slice(2), `${id.slice(2)}_s`])
+    .map((x) => deleteDoc(doc(db, 'media', x)).catch(() => {})));
 }
 
 // ---------- Produits ----------
